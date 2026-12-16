@@ -1,17 +1,16 @@
 
 import 'package:flutter/material.dart';
 import 'catalog_item.dart';
+import 'favorites_model.dart';
 
 class DetailScreen extends StatelessWidget {
   final CatalogItem item;
-  final bool isFavorite;
-  final VoidCallback onFavoriteChanged;
+  final FavoritesModel model;
 
   const DetailScreen({
     super.key,
     required this.item,
-    required this.isFavorite,
-    required this.onFavoriteChanged,
+    required this.model,
   });
 
   Future<void> _confirmRemove(BuildContext context) async {
@@ -33,7 +32,9 @@ class DetailScreen extends StatelessWidget {
       ),
     );
 
-    Navigator.pop(context, result ?? false);
+    if (context.mounted) {
+      Navigator.pop(context, result ?? false);
+    }
   }
 
   @override
@@ -69,15 +70,30 @@ class DetailScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 25),
-              FilledButton.icon(
-                onPressed: onFavoriteChanged,
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                ),
-                label: Text(
-                  isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
-                ),
+
+              ListenableBuilder(
+                listenable: model,
+                builder: (context, child) {
+                  final isFavorite = model.isFavorite(item);
+
+                  return FilledButton.icon(
+                    onPressed: () {
+                      model.toggleFavorite(item);
+                    },
+                    icon: Icon(
+                      isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                    ),
+                    label: Text(
+                      isFavorite
+                          ? 'Remove from Favorites'
+                          : 'Add to Favorites',
+                    ),
+                  );
+                },
               ),
+
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => _confirmRemove(context),

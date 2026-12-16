@@ -2,18 +2,17 @@
 import 'package:flutter/material.dart';
 import 'catalog_item.dart';
 import 'app_drawer.dart';
+import 'favorites_model.dart';
 
 class CatalogScreen extends StatefulWidget {
-  final List<CatalogItem> favoriteItems;
-  final Function(CatalogItem) onFavoriteChanged;
+  final FavoritesModel model;
   final Function(CatalogItem) onOpenDetail;
   final Function(int) onNavigate;
   final AppDrawer drawer;
 
   const CatalogScreen({
     super.key,
-    required this.favoriteItems,
-    required this.onFavoriteChanged,
+    required this.model,
     required this.onOpenDetail,
     required this.onNavigate,
     required this.drawer,
@@ -50,36 +49,41 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ],
       ),
       body: SafeArea(
-        child: isGridView
-            ? GridView.builder(
-                padding: const EdgeInsets.all(10),
-                itemCount: sampleItems.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.9,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                ),
-                itemBuilder: (context, index) {
-                  final item = sampleItems[index];
-                  return _buildGridItem(item);
-                },
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.all(8),
-                itemCount: sampleItems.length,
-                itemBuilder: (context, index) {
-                  final item = sampleItems[index];
-                  return _buildListItem(item);
-                },
-              ),
+        child: ListenableBuilder(
+          listenable: widget.model,
+          builder: (context, child) {
+            return isGridView
+                ? GridView.builder(
+                    padding: const EdgeInsets.all(10),
+                    itemCount: sampleItems.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.9,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                    ),
+                    itemBuilder: (context, index) {
+                      final item = sampleItems[index];
+                      return _buildGridItem(item);
+                    },
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(8),
+                    itemCount: sampleItems.length,
+                    itemBuilder: (context, index) {
+                      final item = sampleItems[index];
+                      return _buildListItem(item);
+                    },
+                  );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildListItem(CatalogItem item) {
-    final isFavorite = widget.favoriteItems.contains(item);
+    final isFavorite = widget.model.isFavorite(item);
 
     return Card(
       child: ListTile(
@@ -95,7 +99,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 isFavorite ? Icons.favorite : Icons.favorite_border,
                 color: isFavorite ? Colors.red : null,
               ),
-              onPressed: () => widget.onFavoriteChanged(item),
+              onPressed: () {
+                widget.model.toggleFavorite(item);
+              },
             ),
           ],
         ),
@@ -105,7 +111,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Widget _buildGridItem(CatalogItem item) {
-    final isFavorite = widget.favoriteItems.contains(item);
+    final isFavorite = widget.model.isFavorite(item);
 
     return Card(
       child: InkWell(
@@ -130,7 +136,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   isFavorite ? Icons.favorite : Icons.favorite_border,
                   color: isFavorite ? Colors.red : null,
                 ),
-                onPressed: () => widget.onFavoriteChanged(item),
+                onPressed: () {
+                  widget.model.toggleFavorite(item);
+                },
               ),
             ],
           ),
