@@ -18,16 +18,22 @@ class DetailScreen extends StatelessWidget {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove Item?'),
-        content: Text('Do you want to remove ${item.title}?'),
+        title: const Text('Delete Item?'),
+        content: Text(
+          'Do you want to delete this ${item.title}?',
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Confirm'),
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -50,7 +56,11 @@ class DetailScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(item.icon, size: 100, color: colors.primary),
+              Icon(
+                item.icon,
+                size: 100,
+                color: colors.primary,
+              ),
               const SizedBox(height: 20),
               Text(
                 item.title,
@@ -72,10 +82,14 @@ class DetailScreen extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onFavoriteChanged,
                 icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  isFavorite
+                      ? Icons.favorite
+                      : Icons.favorite_border,
                 ),
                 label: Text(
-                  isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+                  isFavorite
+                      ? 'Remove from Favorites'
+                      : 'Add to Favorites',
                 ),
               ),
               const SizedBox(height: 12),

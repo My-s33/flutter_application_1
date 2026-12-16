@@ -35,7 +35,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Application',
+      title: 'Café Ghyouf',
       themeMode: _themeMode,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -119,6 +119,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final screens = [
+      _HomePage(
+        drawer: _buildDrawer(),
+        onNavigate: _navigateTo,
+      ),
       ProfileScreen(
         drawer: _buildDrawer(),
       ),
@@ -151,6 +155,10 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
         onTap: _navigateTo,
         items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
           const BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
@@ -187,6 +195,94 @@ class _HomeScreenState extends State<HomeScreen> {
       currentIndex: selectedIndex,
       onNavigate: _navigateTo,
       favoriteCount: favoriteItems.length,
+    );
+  }
+}
+
+class _HomePage extends StatelessWidget {
+  final AppDrawer drawer;
+  final Function(int) onNavigate;
+
+  const _HomePage({
+    required this.drawer,
+    required this.onNavigate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Café Ghyouf'),
+      ),
+      drawer: drawer,
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.local_cafe,
+                size: 90,
+                color: colors.primary,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Welcome to Café Ghyouf',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Coffee • Food • Desserts',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 30),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => onNavigate(1),
+                  icon: const Icon(Icons.person),
+                  label: const Text('Profile'),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => onNavigate(2),
+                  icon: const Icon(Icons.shopping_bag),
+                  label: const Text('Explore Catalog'),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => onNavigate(3),
+                  icon: const Icon(Icons.app_registration),
+                  label: const Text('Registration'),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => onNavigate(4),
+                  icon: const Icon(Icons.favorite),
+                  label: const Text('My Favorites'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
