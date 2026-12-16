@@ -1,9 +1,23 @@
 
 import 'package:flutter/material.dart';
 import 'catalog_item.dart';
+import 'app_drawer.dart';
 
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key});
+  final List<CatalogItem> favoriteItems;
+  final Function(CatalogItem) onFavoriteChanged;
+  final Function(CatalogItem) onOpenDetail;
+  final Function(int) onNavigate;
+  final AppDrawer drawer;
+
+  const CatalogScreen({
+    super.key,
+    required this.favoriteItems,
+    required this.onFavoriteChanged,
+    required this.onOpenDetail,
+    required this.onNavigate,
+    required this.drawer,
+  });
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -14,130 +28,112 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      drawer: widget.drawer,
       appBar: AppBar(
-        title: Text(
-          'Catalog',
-          style: textTheme.titleLarge?.copyWith(
-            color: colorScheme.onSurface,
+        title: const Text('Catalog'),
+        actions: [
+          IconButton(
+            tooltip: 'List View',
+            onPressed: () {
+              setState(() => isGridView = false);
+            },
+            icon: const Icon(Icons.list),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
-        elevation: 0,
+          IconButton(
+            tooltip: 'Grid View',
+            onPressed: () {
+              setState(() => isGridView = true);
+            },
+            icon: const Icon(Icons.grid_view),
+          ),
+        ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        isGridView = false;
-                      });
-                    },
-                    color: !isGridView
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                    icon: const Icon(Icons.list),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        isGridView = true;
-                      });
-                    },
-                    color: isGridView
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                    icon: const Icon(Icons.grid_view),
-                  ),
-                ],
+        child: isGridView
+            ? GridView.builder(
+                padding: const EdgeInsets.all(10),
+                itemCount: sampleItems.length,
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  childAspectRatio: 0.9,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                ),
+                itemBuilder: (context, index) {
+                  final item = sampleItems[index];
+                  return _buildGridItem(item);
+                },
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(8),
+                itemCount: sampleItems.length,
+                itemBuilder: (context, index) {
+                  final item = sampleItems[index];
+                  return _buildListItem(item);
+                },
               ),
-            ),
-            Expanded(
-              child: isGridView
-                  ? GridView.count(
-                      crossAxisCount: 2,
-                      children: sampleItems.map((item) {
-                        return Card(
-                          color: colorScheme.surfaceContainer,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                item.icon,
-                                size: 35,
-                                color: colorScheme.primary,
-                              ),
-                              Text(
-                                item.title,
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: colorScheme.onSurface,
-                                ),
-                              ),
-                              Text(
-                                item.subtitle,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              Text(
-                                '${item.price} SAR',
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    )
-                  : ListView.builder(
-                      itemCount: sampleItems.length,
-                      itemBuilder: (context, index) {
-                        final item = sampleItems[index];
+      ),
+    );
+  }
 
-                        return Card(
-                          color: colorScheme.surfaceContainer,
-                          child: ListTile(
-                            leading: Icon(
-                              item.icon,
-                              color: colorScheme.primary,
-                            ),
-                            title: Text(
-                              item.title,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                            subtitle: Text(
-                              item.subtitle,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            trailing: Text(
-                              '${item.price} SAR',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+  Widget _buildListItem(CatalogItem item) {
+    final isFavorite = widget.favoriteItems.contains(item);
+
+    return Card(
+      child: ListTile(
+        leading: Icon(item.icon, size: 30),
+        title: Text(item.title),
+        subtitle: Text(item.subtitle),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${item.price.toStringAsFixed(0)} SAR'),
+            IconButton(
+              icon: Icon(
+                isFavorite ? Icons.favorite : Icons.favorite_border,
+                color: isFavorite ? Colors.red : null,
+              ),
+              onPressed: () => widget.onFavoriteChanged(item),
             ),
           ],
+        ),
+        onTap: () => widget.onOpenDetail(item),
+      ),
+    );
+  }
+
+  Widget _buildGridItem(CatalogItem item) {
+    final isFavorite = widget.favoriteItems.contains(item);
+
+    return Card(
+      child: InkWell(
+        onTap: () => widget.onOpenDetail(item),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(item.icon, size: 40),
+              const SizedBox(height: 8),
+              Text(
+                item.title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 5),
+              Text('${item.price.toStringAsFixed(0)} SAR'),
+              IconButton(
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.red : null,
+                ),
+                onPressed: () => widget.onFavoriteChanged(item),
+              ),
+            ],
+          ),
         ),
       ),
     );

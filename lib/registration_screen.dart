@@ -1,9 +1,17 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'app_drawer.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({super.key});
+  final Function(int) onNavigate;
+  final AppDrawer drawer;
+
+  const RegistrationScreen({
+    super.key,
+    required this.onNavigate,
+    required this.drawer,
+  });
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -104,9 +112,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           backgroundColor: colorScheme.surface,
           title: Text(
             'Registration Successful',
-            style: TextStyle(
-              color: colorScheme.onSurface,
-            ),
+            style: TextStyle(color: colorScheme.onSurface),
           ),
           content: Text(
             'Name: $_savedName\n'
@@ -114,9 +120,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             'Age: $_savedAge\n'
             'Country: $_savedCountry\n'
             'Satisfaction: ${_satisfaction.toStringAsFixed(0)}/5',
-            style: TextStyle(
-              color: colorScheme.onSurface,
-            ),
+            style: TextStyle(color: colorScheme.onSurface),
           ),
           actions: [
             TextButton(
@@ -138,6 +142,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      drawer: widget.drawer,
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
         title: Text(
@@ -172,9 +177,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               // Full Name
               TextFormField(
                 controller: _nameController,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                ),
+                style: TextStyle(color: colorScheme.onSurface),
                 cursorColor: colorScheme.primary,
                 decoration: const InputDecoration(
                   labelText: 'Full Name',
@@ -201,9 +204,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                ),
+                style: TextStyle(color: colorScheme.onSurface),
                 cursorColor: colorScheme.primary,
                 decoration: const InputDecoration(
                   labelText: 'Email',
@@ -235,9 +236,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               TextFormField(
                 controller: _passwordController,
                 obscureText: !_showPassword,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                ),
+                style: TextStyle(color: colorScheme.onSurface),
                 cursorColor: colorScheme.primary,
                 decoration: InputDecoration(
                   labelText: 'Password',
@@ -269,16 +268,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
               const SizedBox(height: 16),
 
-              // Age - digits only
+              // Age
               TextFormField(
                 controller: _ageController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
                 ],
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                ),
+                style: TextStyle(color: colorScheme.onSurface),
                 cursorColor: colorScheme.primary,
                 decoration: const InputDecoration(
                   labelText: 'Age',
@@ -308,9 +305,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               // Country
               DropdownButtonFormField<String>(
                 initialValue: _selectedCountry,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                ),
+                style: TextStyle(color: colorScheme.onSurface),
                 dropdownColor: colorScheme.surface,
                 decoration: const InputDecoration(
                   labelText: 'Country',
@@ -322,9 +317,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     value: country,
                     child: Text(
                       country,
-                      style: TextStyle(
-                        color: colorScheme.onSurface,
-                      ),
+                      style: TextStyle(color: colorScheme.onSurface),
                     ),
                   );
                 }).toList(),
@@ -451,7 +444,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
                 ),
 
-              // Dismissible: swipe to delete a registration
+              // Swipe to delete a registration
               ..._registrations.asMap().entries.map((entry) {
                 final index = entry.key;
                 final registration = entry.value;

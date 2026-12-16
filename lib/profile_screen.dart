@@ -1,8 +1,14 @@
 
 import 'package:flutter/material.dart';
+import 'app_drawer.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final AppDrawer drawer;
+
+  const ProfileScreen({
+    super.key,
+    required this.drawer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -10,6 +16,7 @@ class ProfileScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      drawer: drawer,
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
         title: Text(

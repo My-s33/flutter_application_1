@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'profile_screen.dart';
 import 'catalog_screen.dart';
 import 'registration_screen.dart';
+import 'catalog_item.dart';
+import 'app_drawer.dart';
+import 'favorites_screen.dart';
+import 'detail_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -29,33 +33,26 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme =
-        ThemeData.light().textTheme.apply(fontFamily: 'Roboto');
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Profile Card',
-
+      title: 'Flutter Application',
       themeMode: _themeMode,
-
       theme: ThemeData(
-        useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blue,
           brightness: Brightness.light,
         ),
-        textTheme: textTheme,
-      ),
-
-      darkTheme: ThemeData(
+        fontFamily: 'Roboto',
         useMaterial3: true,
+      ),
+      darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blue,
           brightness: Brightness.dark,
         ),
-        textTheme: textTheme,
+        fontFamily: 'Roboto',
+        useMaterial3: true,
       ),
-
       home: HomeScreen(
         isDarkMode: _themeMode == ThemeMode.dark,
         onToggleTheme: _toggleTheme,
@@ -64,7 +61,6 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-// HomeScreen connects Profile, Catalog and Registration.
 class HomeScreen extends StatefulWidget {
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
@@ -82,54 +78,115 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
 
-  final List<Widget> screens = const [
-    ProfileScreen(),
-    CatalogScreen(),
-    RegistrationScreen(),
-  ];
+  // Lifted State: the parent owns the shared favorites list.
+  final List<CatalogItem> favoriteItems = [];
+
+  void _navigateTo(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
+  }
+
+  void _toggleFavorite(CatalogItem item) {
+    setState(() {
+      if (favoriteItems.contains(item)) {
+        favoriteItems.remove(item);
+      } else {
+        favoriteItems.add(item);
+      }
+    });
+  }
+
+  Future<void> _openDetail(CatalogItem item) async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailScreen(
+          item: item,
+          isFavorite: favoriteItems.contains(item),
+          onFavoriteChanged: () => _toggleFavorite(item),
+        ),
+      ),
+    );
+
+    if (result == true) {
+      setState(() {
+        favoriteItems.remove(item);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final screens = [
+      ProfileScreen(
+        drawer: _buildDrawer(),
+      ),
+      CatalogScreen(
+        favoriteItems: favoriteItems,
+        onFavoriteChanged: _toggleFavorite,
+        onOpenDetail: _openDetail,
+        onNavigate: _navigateTo,
+        drawer: _buildDrawer(),
+      ),
+      RegistrationScreen(
+        onNavigate: _navigateTo,
+        drawer: _buildDrawer(),
+      ),
+      FavoritesScreen(
+        favoriteItems: favoriteItems,
+        onFavoriteChanged: _toggleFavorite,
+        onOpenDetail: _openDetail,
+        onNavigate: _navigateTo,
+        drawer: _buildDrawer(),
+      ),
+    ];
 
     return Scaffold(
-      body: screens[selectedIndex],
-
-      floatingActionButton: FloatingActionButton.small(
-        onPressed: widget.onToggleTheme,
-        tooltip: 'Toggle Theme',
-        child: Icon(
-          widget.isDarkMode
-              ? Icons.light_mode
-              : Icons.dark_mode,
-        ),
+      body: SafeArea(
+        child: screens[selectedIndex],
       ),
-
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: colorScheme.surface,
-        selectedItemColor: colorScheme.primary,
-        unselectedItemColor: colorScheme.onSurfaceVariant,
         currentIndex: selectedIndex,
-        onTap: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
+        type: BottomNavigationBarType.fixed,
+        onTap: _navigateTo,
+        items: [
+          const BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.store),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_bag),
             label: 'Catalog',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.app_registration),
             label: 'Register',
           ),
+          BottomNavigationBarItem(
+            icon: Badge(
+              label: Text('${favoriteItems.length}'),
+              isLabelVisible: favoriteItems.isNotEmpty,
+              child: const Icon(Icons.favorite),
+            ),
+            label: 'Favorites',
+          ),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: widget.onToggleTheme,
+        child: Icon(
+          widget.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+        ),
+      ),
+    );
+  }
+
+  AppDrawer _buildDrawer() {
+    return AppDrawer(
+      currentIndex: selectedIndex,
+      onNavigate: _navigateTo,
+      favoriteCount: favoriteItems.length,
     );
   }
 }
