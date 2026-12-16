@@ -83,27 +83,27 @@ The result is returned to the previous screen using `Navigator.pop()`, and the f
 
 ### Home Screen
 
-![Home Screen](screenshots/home.png)
+![Home Screen](screenshots/Home%20Screen.png)
 
 ### Navigation Drawer
 
-![Navigation Drawer](screenshots/drawer.png)
+![Navigation Drawer](screenshots/Navigation%20Drawer.png)
 
 ### Bottom Navigation Bar
 
-![Bottom Navigation Bar](screenshots/catalog.png)
+![Bottom Navigation Bar](screenshots/Bottom%20Navigation%20Bar.png)
 
 ### Favorites Screen
 
-![Favorites Screen](screenshots/favorites.png)
+![Favorites Screen](screenshots/Favorites%20Screen.png)
 
 ### Product Details
 
-![Product Details](screenshots/product_details.png)
+![Product Details](screenshots/Product%20Details.png)
 
 ### Delete Confirmation Dialog
 
-![Delete Dialog](screenshots/delete_dialog.png)
+![Delete Confirmation Dialog](screenshots/Delete%20Confirmation%20Dialog.png)
 
 ## Technologies Used
 
