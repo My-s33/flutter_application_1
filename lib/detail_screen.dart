@@ -17,8 +17,8 @@ class DetailScreen extends StatelessWidget {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove Item?'),
-        content: Text('Do you want to remove ${item.title}?'),
+        title: const Text('Delete Item?'),
+        content: Text('Do you want to delete ${item.title}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -26,7 +26,7 @@ class DetailScreen extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Confirm'),
+            child: const Text('Delete'),
           ),
         ],
       ),

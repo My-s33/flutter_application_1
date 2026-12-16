@@ -28,7 +28,7 @@ class AppDrawer extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Icon(
-                  Icons.school,
+                  Icons.local_cafe,
                   color: Colors.white,
                   size: 45,
                 ),
@@ -50,21 +50,27 @@ class AppDrawer extends StatelessWidget {
           ),
           _buildItem(
             context,
+            icon: Icons.home,
+            title: 'Home',
+            index: 0,
+          ),
+          _buildItem(
+            context,
             icon: Icons.person,
             title: 'Profile',
-            index: 0,
+            index: 1,
           ),
           _buildItem(
             context,
             icon: Icons.shopping_bag,
             title: 'Catalog',
-            index: 1,
+            index: 2,
           ),
           _buildItem(
             context,
             icon: Icons.app_registration,
             title: 'Registration',
-            index: 2,
+            index: 3,
           ),
           ListTile(
             leading: const Icon(Icons.favorite),
@@ -82,10 +88,10 @@ class AppDrawer extends StatelessWidget {
                     ),
                   )
                 : null,
-            selected: currentIndex == 3,
+            selected: currentIndex == 4,
             onTap: () {
               Navigator.pop(context);
-              onNavigate(3);
+              onNavigate(4);
             },
           ),
         ],
